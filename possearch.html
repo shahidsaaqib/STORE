@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Medical Store POS — Professional Theme | Supabase Ready</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/css/all.min.css">
+  <style>
+    /* ---------------------------------------------------- */
+    /* PROFESSIONAL THEME & AESTHETICS */
+    /* ---------------------------------------------------- */
+    :root{
+        --primary: #4f46e5; /* Deep Indigo */
+        --primary-hover: #4338ca;
+        --muted: #f4f4f5; /* Light Gray Background */
+        --secondary-bg: #fff;
+        --border-color: #e5e7eb;
+        --table-stripe: #f9fafb;
+        --gap-size: 0.75rem; /* Standardized gap */
+    }
+    body{
+        font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin:0;
+        background:var(--muted);
+        color:#333; 
+        line-height: 1.5;
+    }
+    
+    /* Header & Layout */
+    header{
+        background:var(--primary);
+        color:#fff;
+        padding:1rem 1.5rem;
+        display:flex;
+        align-items:center;
+        gap:1rem; 
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    header h1{margin:0;font-size:1.4rem; font-weight: 600;}
+    .app{display:flex;min-height:calc(100vh - 64px)}
+    aside{width:220px;background:#fff;padding:1rem;border-right:1px solid var(--border-color); flex-shrink: 0;}
+    main{flex:1;padding:1.5rem} 
+    
+    /* Inputs, Buttons, & Controls */
+    button, input, select, textarea{
+        font:inherit; 
+        padding: 0.65rem 0.8rem;
+        border: 1px solid var(--border-color);
+        border-radius: 6px; 
+        box-sizing: border-box;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    button{
+        cursor:pointer; 
+        background: var(--primary); 
+        color: white; 
+        border: none; 
+        font-weight: 500;
+        min-height: 40px; 
+    }
+    button:hover { 
+        background-color: var(--primary-hover); 
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 1px var(--primary);
+        outline: none;
+    }
+    
+    /* Navigation Buttons (Desktop) */
+    .nav-btn{
+        display:block;width:100%;text-align:left;padding:.8rem 1rem;
+        border-radius:6px;border:none;background:transparent;cursor:pointer; 
+        color: #4b5563; 
+        font-weight: 500;
+        display: flex; /* Added for icon alignment */
+        align-items: center;
+        gap: 0.75rem; /* Gap between icon and text */
+    }
+    .nav-btn i { font-size: 1.1rem; width: 1.25rem; text-align: center; } /* Consistent icon size */
+    .nav-btn:hover:not(.active) {
+        background: var(--table-stripe);
+        color: var(--primary);
+    }
+    .nav-btn.active{
+        background:var(--primary);
+        color:#fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        font-weight: 600;
+    }
+    .nav-btn.active i { color: #fff; }
+
+    section{display:none}
+    section.active{display:block}
+    
+    /* Grid & Flex Containers */
+    .grid{display:grid;gap:var(--gap-size)} 
+    /* Increased grid columns to 4 for better form layout */
+    .grid-cols-4{grid-template-columns:repeat(4,1fr)}
+    .flex-row{display: flex; gap: var(--gap-size); align-items: center;}
+    .flex-wrap{ flex-wrap: wrap; }
+    
+    /* Card Component */
+    .card{
+        background:var(--secondary-bg);
+        padding:1.25rem;
+        border-radius:10px; 
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+        border: 1px solid var(--border-color);
+    }
+
+    /* Table Component */
+    table{
+        width:100%;border-collapse:collapse; 
+        table-layout: auto; 
+        font-size: 0.95rem;
+        border: none;
+    }
+    th,td{
+        padding:.75rem 1rem; 
+        text-align:left;
+        border: none;
+    }
+    th{
+        background: var(--primary);
+        color:#fff;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+    /* Zebra Striping */
+    table tbody tr:nth-child(even) {
+        background-color: var(--table-stripe);
+    }
+    table tbody tr:hover {
+        background-color: #f0f4f8;
+    }
+    
+    .muted{color:#6b7280;font-size:.9rem}
+    .toolbar{display:flex;gap:var(--gap-size);align-items:center; flex-wrap: wrap;}
+    .small{font-size:.85rem;padding:.4rem .75rem}
+    .danger{color:#dc2626}
+    .warning{color:#f59e0b}
+    .success{color:#10b981}
+    .right{text-align:right}
+    
+    /* Dashboard Metrics */
+    #metricSales, #metricRevenue, #metricLowStock {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-top: 0.25rem;
+    }
+    #metricRevenue { color: var(--primary); }
+    #metricLowStock { color: #f59e0b; }
+    
+    /* ---------------------------------------------------- */
+    /* MOBILE FRIENDLY RESPONSIVE STYLES (Optimized) */
+    /* ---------------------------------------------------- */
+    @media (max-width: 768px) {
+      /* Consistent Touch Target Height */
+      button, input, select, textarea { min-height: 44px; padding: 0.6rem; }
+      
+      /* MAIN LAYOUT */
+      .app{flex-direction: column;}
+      main{padding: .75rem;}
+      .card{padding: 1rem;}
+
+      /* HEADER - Better Alignment */
+      header{
+          flex-direction: column; 
+          align-items: flex-start;
+          padding: 0.75rem;
+      }
+      
+      /* NAVIGATION (Sidebar) - CONVERT TO TILES/FLEXBOX */
+      aside{
+          width: 100%; 
+          padding: 0.5rem; 
+          border-right: none; 
+          border-bottom: 1px solid var(--border-color); 
+          order: -1;
+          display: flex;
+          flex-wrap: wrap; 
+          justify-content: space-around;
+          gap: 0.5rem;
+      }
+      aside hr, aside .muted, aside ul { display: none; }
+      .nav-btn{
+        flex-basis: 47%; 
+        font-size: .9rem;
+        background: var(--table-stripe);
+        border: 1px solid var(--border-color);
+        text-align: center;
+        padding: 0.75rem 0.5rem;
+        display: flex; /* Keep flex for icon/text centering */
+        justify-content: center;
+      }
+      .nav-btn span { display: none; } /* Hide text on small tiles */
+      .nav-btn i { width: auto; font-size: 1.25rem; } /* Only show large icon */
+
+      
+      /* GRIDS & FORMS */
+      .grid-cols-4, .grid-cols-3{grid-template-columns: 1fr;} /* Adjusted to handle the new 4-column grid */
+      /* Refunds grid now becomes 1 column on mobile */
+      #refunds .grid { grid-template-columns: 1fr !important; }
+      
+      /* DASHBOARD TABLES (Stack) */
+      div[style*="align-items:flex-start"]{flex-direction: column;}
+      div[style*="align-items:flex-start"] > div { flex: 1; width: 100%; }
+      div[style*="align-items:flex-start"] > div:first-child { margin-bottom: 1rem; }
+      
+      /* Sales Input Stacking */
+      #sales .flex-row { flex-direction: column; align-items: stretch; gap: 0.5rem; }
+      #sales .flex-row input, #sales .flex-row select, #sales .flex-row button { 
+          width: 100% !important; 
+          max-width: none !important; 
+          flex: 1 1 100% !important; 
+      }
+      
+      /* Optimizing Tables (Horizontal Scroll) */
+      table {
+        display: block;
+        overflow-x: auto; 
+        white-space: nowrap;
+        border: 1px solid var(--border-color); 
+      }
+      table th, table td { 
+        white-space: normal; 
+        min-width: 100px; /* Reduced min-width for more columns */
+        padding: .5rem .5rem; 
+      }
+      
+      /* Hide less critical columns in Inventory for better focus/scroll */
+      /* Hiding: Category, Batch, Expiry, Manufacturer, Unit, Supplier, Location (10th column) */
+      /* IMPORTANT: Column indexes updated due to addition of Barcode (3rd column) and Location (11th column) */
+      #productsTable th:nth-child(2), #productsTable td:nth-child(2), /* Category */
+      #productsTable th:nth-child(4), #productsTable td:nth-child(4), /* Batch */
+      #productsTable th:nth-child(5), #productsTable td:nth-child(5), /* Expiry */
+      #productsTable th:nth-child(6), #productsTable td:nth-child(6), /* Manufacturer */
+      #productsTable th:nth-child(7), #productsTable td:nth-child(7), /* Purchase Price */
+      #productsTable th:nth-child(10), #productsTable td:nth-child(10), /* Unit */
+      #productsTable th:nth-child(11), #productsTable td:nth-child(11), /* Supplier */
+      #productsTable th:nth-child(12), #productsTable td:nth-child(12)  /* Location */
+      {
+          display: none !important;
+      }
+      
+      /* History Table Optimization: Hide Sale ID and Payment on mobile for space */
+      #salesHistoryTable th:nth-child(1), #salesHistoryTable td:nth-child(1), /* Sale ID */
+      #salesHistoryTable th:nth-child(5), #salesHistoryTable td:nth-child(5)  /* Payment */
+      {
+          display: none !important;
+      }
+      
+      /* CHECKOUT/TOTAL BUTTONS - Stack them on mobile */
+      div[style*="justify-content:space-between"]{ flex-direction: column; align-items: flex-end; }
+      div[style*="margin-top:.5rem"] button { width: 100%; margin-top: .5rem; }
+      
+      /* INVOICE MODAL */
+      #invoice-modal{
+        width: 95%; 
+        left: 2.5%; 
+        top: 2.5%; 
+        bottom: 2.5%; 
+        position: fixed;
+        overflow-y: auto;
+      }
+    }
+
+    /* ---------------------------------------------------- */
+    /* COMPACT TILES LAYOUT (CSS Grid) - URDU REQUEST */
+    /* ---------------------------------------------------- */
+
+    /* ٹائلز کا مرکزی کنٹینر */
+    .tiles-container {
+        display: grid; 
+        /* رسپانسیو گرڈ: کم از کم 180px کی چوڑائی کے ساتھ */
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: var(--gap-size); 
+        padding: 0; 
+        margin-top: 1.5rem; 
+    }
+
+    /* ہر انفرادی ٹائل کی اسٹائلنگ */
+    .tile {
+        background-color: var(--secondary-bg); /* سفید پس منظر */
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); /* ہلکا سایہ */
+        transition: transform 0.2s, box-shadow 0.2s; /* Hover ایفیکٹ کے لیے */
+        cursor: pointer;
+        text-decoration: none; /* لنک سے underline ہٹانا */
+        color: inherit;
+        display: block;
+    }
+
+    /* Hover ایفیکٹ */
+    .tile:hover {
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15); 
+        transform: translateY(-3px); 
+    }
+
+    /* ٹائل کے اندر موجود آئیکن */
+    .tile i {
+        font-size: 2rem; 
+        margin-bottom: 0.5rem;
+        display: block;
+        color: var(--primary); 
+    }
+
+    /* ٹائل کے اندر موجود عنوان */
+    .tile h4 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+    
+    /* print */
+    @media print{
+      body *{visibility:hidden}
+      #invoice-modal, #invoice-modal *{visibility:visible}
+      #invoice-modal{position:static;margin:0}
+    }
+
+    /* LOGIN STYLES */
+    #loginScreen {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      height:100vh;
+      background:#f9fafb;
+    }
+    #loginBox {
+      background:#fff;
+      padding:2rem;
+      border:1px solid #ddd;
+      border-radius:8px;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+      width:340px;
+      text-align:center;
+    }
+    #loginBox input { width:100%; margin-bottom:0.75rem; padding:0.6rem; }
+    #loginBox button { width:100%; }
+  </style>
+</head>
+<body>
+<!-- =========================
+     LOGIN SCREEN (ADDED)
+     ========================= -->
+<div id="loginScreen">
+  <div id="loginBox">
+    <h2 style="margin-bottom:1rem;color:var(--primary)">Login</h2>
+    <input id="loginUser" placeholder="Username (admin | manager | cashier)" />
+    <input id="loginPass" type="password" placeholder="Password" />
+    <div style="display:flex;gap:.5rem;margin-top:.5rem">
+      <button onclick="handleLogin()">Login</button>
+    </div>
+    <div id="loginError" style="color:red;margin-top:.5rem;display:none">Invalid credentials</div>
+    <div style="margin-top:.75rem;font-size:.9rem;color:#6b7280">
+      Test: admin/admin123 • manager/manager123 • cashier/cashier123
+    </div>
+  </div>
+</div>
+
+<!-- =========================
+     ORIGINAL POS HEADER & APP
+     (HIDDEN UNTIL LOGIN)
+     ========================= -->
+<header style="display:none">
+  <h1>💊 Medical Store POS — Full (Responsive)</h1>
+  <div class="muted" id="projectStatus">Loading…</div>
+</header>
+
+<div class="app" style="display:none">
+  <aside>
+    <button class="nav-btn active" onclick="navigate('dashboard', this)"><i class="fa-solid fa-chart-line"></i> Dashboard</button>
+    <button class="nav-btn" onclick="navigate('inventory', this)"><i class="fa-solid fa-boxes-stacked"></i> Inventory</button>
+    <button class="nav-btn" onclick="navigate('suppliers', this)"><i class="fa-solid fa-truck-field"></i> Suppliers</button>
+    <button class="nav-btn" onclick="navigate('sales', this)"><i class="fa-solid fa-file-invoice"></i> Sales</button>
+    <button class="nav-btn" onclick="navigate('refunds', this)"><i class="fa-solid fa-arrow-rotate-left"></i> Refunds</button>
+    <button class="nav-btn" onclick="navigate('history', this)"><i class="fa-solid fa-clock-rotate-left"></i> History</button>
+    <button class="nav-btn" onclick="navigate('reports', this)"><i class="fa-solid fa-chart-simple"></i> Reports</button>
+    <button class="nav-btn" onclick="navigate('purchase', this)"><i class="fa-solid fa-cart-shopping"></i> Purchase Orders</button>
+    <hr/>
+    <div class="muted" style="font-size:.9rem">Tips:</div>
+    <ul style="padding-left:1rem">
+      <li>Use Search in Sales</li>
+      <li>Generate Purchase Order from Reorder list</li>
+    </ul>
+  </aside>
+
+  <main>
+    <section id="dashboard" class="active">
+      <div class="flex-row flex-wrap" style="align-items: stretch;"> 
+        <div class="card" style="flex:1;min-width:180px">
+          <div class="muted">Total Sales</div>
+          <div id="metricSales" style="font-size:1.3rem;font-weight:700">0</div>
+        </div>
+        <div class="card" style="flex:1;min-width:180px">
+          <div class="muted">Total Revenue</div>
+          <div id="metricRevenue" style="font-size:1.3rem;font-weight:700">₨ 0</div>
+        </div>
+        <div class="card" style="flex:1;min-width:180px">
+          <div class="muted">Low Stock</div>
+          <div id="metricLowStock" style="font-size:1.3rem;font-weight:700">0</div>
+        </div>
+      </div>
+
+      <div style="margin-top:1rem; margin-bottom: 1.5rem;" class="flex-row">
+        <label for="dashboardScope" class="muted" style="white-space: nowrap; padding-right: 0.5rem; display: flex; align-items: center;">View Metrics for:</label>
+        <select id="dashboardScope" onchange="loadDashboard()" style="min-height:40px;">
+            <option value="30">Last 30 Days</option>
+            <option value="7">Last 7 Days</option>
+            <option value="1">Today</option>
+            <option value="all" selected>All Time</option>
+        </select>
+      </div>
+
+      <h3 style="margin-top:1.5rem">فوری رسائی کے لنکس (Quick Access)</h3>
+      <div class="tiles-container">
+          <a href="#sales" class="tile" onclick="navigate('sales', this.parentElement.parentElement.parentElement.querySelector('.app aside button:nth-child(4)')); return false;">
+              <i class="fa-solid fa-file-invoice"></i>
+              <h4>فروخت (Sales)</h4>
+          </a>
+
+          <a href="#inventory" class="tile" onclick="navigate('inventory', this.parentElement.parentElement.parentElement.querySelector('.app aside button:nth-child(2)')); return false;">
+              <i class="fa-solid fa-boxes-stacked"></i>
+              <h4>اسٹاک (Inventory)</h4>
+          </a>
+          
+          <a href="#reports" class="tile" onclick="navigate('reports', this.parentElement.parentElement.parentElement.querySelector('.app aside button:nth-child(7)')); return false;">
+              <i class="fa-solid fa-chart-simple"></i>
+              <h4>رپورٹس (Reports)</h4>
+          </a>
+
+          <a href="#purchase" class="tile" onclick="navigate('purchase', this.parentElement.parentElement.parentElement.querySelector('.app aside button:nth-child(8)')); return false;">
+              <i class="fa-solid fa-cart-shopping"></i>
+              <h4>خریداری آرڈر</h4>
+          </a>
+          
+          <a href="#refunds" class="tile" onclick="navigate('refunds', this.parentElement.parentElement.parentElement.querySelector('.app aside button:nth-child(5)')); return false;">
+              <i class="fa-solid fa-arrow-rotate-left"></i>
+              <h4>ریفنڈز (Refunds)</h4>
+          </a>
+      </div>
+
+      <h3 style="margin-top:1.5rem">📈 Top Selling Products (Last 30 Days)</h3>
+      <div class="card" style="padding:0; margin-bottom: 1rem;">
+        <table id="topSellingTable">
+          <thead><tr><th>Product</th><th class="right">Qty Sold</th><th class="right">Revenue ₨</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:1rem;margin-top:1rem;align-items:flex-start">
+        <div style="flex:1">
+          <h3>🟡 Low Stock Products</h3>
+          <div class="card" style="padding:0">
+            <table id="lowStockTable">
+              <thead><tr><th>Product</th><th class="right">Stock</th><th>Supplier</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div style="flex:1">
+          <h3>⏰ Expiring Soon / Expired</h3>
+          <div class="card" style="padding:0">
+            <table id="expiringTable">
+              <thead><tr><th>Product</th><th>Expiry</th><th class="right">Days</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1rem">🧮 Reorder Suggestions</h3>
+      <div class="card" style="padding:0">
+        <table id="reorderTable">
+          <thead><tr><th>Product</th><th class="right">Stock</th><th class="right">Avg/day</th><th class="right">Reorder Qty</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div style="margin-top:.5rem" class="toolbar">
+        <button class="small" onclick="generatePurchaseCSV()">Generate Purchase CSV for Reorder</button>
+      </div>
+    </section>
+
+    <section id="inventory">
+      <h2><i class="fa-solid fa-boxes-stacked"></i> Inventory</h2>
+      <div class="card" style="margin-bottom:.5rem">
+        <div class="grid grid-cols-4">
+          <input id="p_name" placeholder="Name">
+          <input id="p_category" placeholder="Category">
+          <input id="p_manufacturer" placeholder="Manufacturer">
+          <input id="p_unit" placeholder="Unit">
+          
+          <input id="p_barcode" placeholder="Barcode / SKU">
+          <input id="p_batch" placeholder="Batch No">
+          <input id="p_expiry" type="date" placeholder="Expiry">
+          <input id="p_location" placeholder="Shelf / Location">
+
+          <input id="p_purchase" type="number" step="0.01" placeholder="Purchase Price ₨">
+          <input id="p_selling" type="number" step="0.01" placeholder="Selling Price ₨">
+          <input id="p_stock" type="number" placeholder="Stock Qty">
+          <input id="p_reorder_point" type="number" placeholder="Reorder Point (5)">
+          
+          <select id="p_supplier"></select>
+        </div>
+        <div class="flex-row" style="margin-top:.5rem;gap:.5rem">
+          <button onclick="addProduct()" id="addProductBtn">Add Product</button>
+          <button onclick="setProductFormState(null)">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="muted">All Products</div>
+          <input id="inventorySearch" placeholder="Search product/batch/barcode..." oninput="filterInventory()" style="flex: 1; max-width: 260px;">
+          <select id="inventorySupplierFilter" onchange="filterInventory()" style="max-width: 180px;"><option value="">All Suppliers</option></select>
+        </div>
+        <table id="productsTable" style="margin-top:.5rem">
+          <thead><tr><th>Name</th><th>Category</th><th>Barcode</th><th>Batch</th><th>Expiry</th><th>Manufacturer</th><th class="right">Purchase ₨</th><th class="right">Price ₨</th><th class="right">Stock</th><th class="right">Reorder Point</th><th>Unit</th><th>Supplier</th><th>Location</th><th>Action</th></tr></thead> 
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="suppliers">
+      <h2><i class="fa-solid fa-truck-field"></i> Suppliers</h2>
+      <div class="card">
+        <div class="grid grid-cols-3">
+          <input id="s_name" placeholder="Supplier Name">
+          <input id="s_contact" placeholder="Contact">
+          <input id="s_email" placeholder="Email">
+          <textarea id="s_notes" placeholder="Notes" style="grid-column:1 / -1"></textarea>
+        </div>
+        <div style="margin-top:.5rem">
+          <button onclick="addSupplier()">Add Supplier</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:.5rem">
+        <h3>All Suppliers</h3>
+        <table id="suppliersTable">
+          <thead><tr><th>Name</th><th>Contact</th><th>Email</th><th>Notes</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sales">
+      <h2><i class="fa-solid fa-file-invoice"></i> Sales</h2>
+      <div class="card">
+        <div class="grid" style="grid-template-columns:1fr 160px 160px">
+          <input id="s_customer" placeholder="Customer Name">
+          <input id="s_date" type="date">
+          <select id="s_payment">
+            <option value="Cash">Cash</option><option value="Card">Card</option><option value="Easypaisa">Easypaisa</option>
+          </select>
+        </div>
+
+        <div class="flex-row" style="margin-top:var(--gap-size);">
+          <input id="searchSaleProduct" placeholder="Search product (Name, Batch, Barcode, or Mfg)..." oninput="filterSaleProducts()" style="flex:2">
+          <select id="saleProductSelect" style="flex: 2; max-width: 320px;"></select>
+          <input id="saleQty" type="number" placeholder="Qty" value="1" style="flex: 0; min-width: 80px;">
+          <button onclick="addToCart()">Add</button>
+        </div>
+
+        <div style="margin-top:var(--gap-size);">
+          <table id="cartTable">
+            <thead><tr><th>Product</th><th class="right">Qty</th><th class="right">Price ₨</th><th class="right">Total ₨</th><th>Action</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.5rem; flex-wrap: wrap;">
+            <div class="muted">Tip: edit qty in cart directly</div>
+            <div style="text-align:right">
+              <div>Total: <strong id="cartTotal">₨ ${fmt(0)}</strong></div>
+              <div class="flex-row" style="margin-top:.5rem; justify-content: flex-end;">
+                <button onclick="checkout()">Checkout</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="refunds">
+      <h2><i class="fa-solid fa-arrow-rotate-left"></i> Refunds</h2>
+      <div class="card">
+        <div class="grid" style="grid-template-columns:1fr 120px;">
+          <select id="refundProductSelect"></select>
+          <input id="refundQty" type="number" placeholder="Qty">
+        </div>
+        <textarea id="refundReason" placeholder="Reason for Refund (e.g., Damaged product, wrong size)" rows="3" style="margin-top:var(--gap-size);"></textarea>
+        <div style="margin-top:.5rem"><button onclick="processRefund()">Process Refund</button></div>
+      </div>
+
+      <div class="card" style="margin-top:.5rem">
+        <h3>Refund History</h3>
+        <table id="refundsTable">
+          <thead><tr><th>Product</th><th class="right">Qty</th><th>Reason</th><th>Date</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="history">
+      <h2><i class="fa-solid fa-clock-rotate-left"></i> Sales History</h2>
+      <div class="card">
+        <div class="flex-row" style="gap:.5rem; flex-wrap: wrap;">
+          <input id="historyFrom" type="date" style="flex: 1;"><input id="historyTo" type="date" style="flex: 1;">
+          <input id="historySearch" placeholder="Search customer/ID..." style="flex: 1;"> <select id="historyPaymentFilter" style="flex: 1;"> <option value="">All Payments</option>
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="Easypaisa">Easypaisa</option>
+          </select>
+          <button onclick="loadSalesHistory()">Filter</button>
+          <button onclick="exportSalesCSV()">Export CSV</button>
+        </div>
+        <table id="salesHistoryTable" style="margin-top:.5rem">
+          <thead><tr><th>Sale ID</th><th>Date</th><th>Customer</th><th class="right">Total ₨</th><th>Payment</th><th>Details</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="reports">
+      <h2><i class="fa-solid fa-chart-simple"></i> Reports</h2>
+      <div class="card">
+        <div class="flex-row" style="gap:.5rem; flex-wrap: wrap;">
+          <input id="reportFrom" type="date" style="flex: 1;"><input id="reportTo" type="date" style="flex: 1;">
+          <button onclick="generateReport()">Generate</button>
+          <button onclick="exportReportCSV()">Export CSV</button>
+        </div>
+        <div id="reportResult" style="margin-top:.5rem"></div>
+      </div>
+    </section>
+
+    <section id="purchase">
+      <h2><i class="fa-solid fa-cart-shopping"></i> Purchase Orders</h2>
+      <div class="card">
+        <div class="muted">Reorder suggestions are auto-generated. You can export as CSV to send to suppliers.</div>
+        <div style="margin-top:.5rem" class="flex-row">
+          <button onclick="generatePurchaseCSV()">Generate Purchase CSV</button>
+          <button onclick="generatePurchasePDF()">Generate Purchase PDF</button>
+        </div>
+      </div>
+    </section>
+    
+  </main>
+</div>
+
+<div id="invoice-modal" style="display:none;position:fixed;right:10px;top:10px;background:#fff;padding:1rem;border:1px solid #ddd;z-index:1000;width:360px">
+  <div id="invoiceContent"></div>
+  <div class="flex-row" style="margin-top:.5rem; justify-content: flex-end;">
+    <button onclick="window.print()">Print</button>
+    <button onclick="closeInvoice()">Close</button>
+  </div>
+</div>
+
+<script>
+/* ===========================
+   LOGIN & RBAC (ADDED)
+   =========================== */
+
+/* Hardcoded USERS (change later to Supabase-auth or a users table) */
+const USERS = {
+  admin:   { password: "admin123", role: "Admin" },
+  manager: { password: "manager123", role: "Manager" },
+  cashier: { password: "cashier123", role: "Cashier" }
+};
+
+let CURRENT_USER_ROLE = null; // Will be set after successful login
+
+/* helper */
+const $ = id => document.getElementById(id);
+
+/* handle login */
+async function handleLogin(){
+  const username = $('loginUser').value.trim().toLowerCase();
+  const password = $('loginPass').value.trim();
+
+  // --- Supabase Login Check ---
+  const { data, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('username', username)
+    .eq('password', password)
+    .maybeSingle();
+
+  if (error || !data) {
+    $('loginError').style.display = 'block';
+    return;
+  }
+
+  // --- Set Role & Show App ---
+  CURRENT_USER_ROLE = data.role;
+  $('loginScreen').style.display = 'none';
+  document.querySelector('header').style.display = 'flex';
+  document.querySelector('.app').style.display = 'flex';
+  applyRolePermissions();
+  init();
+
+  // Optional: show username in header
+  document.getElementById('projectStatus').textContent =
+    `Logged in as ${username} (${CURRENT_USER_ROLE})`;
+
+  applyRolePermissions();
+  // initialize app (loads suppliers, products, etc.)
+  init();
+}
+
+/* apply role-based visibility and controls */
+function applyRolePermissions(){
+  const role = CURRENT_USER_ROLE;
+  // Sidebar buttons
+  document.querySelectorAll('aside .nav-btn').forEach(btn=>{
+    // extract tab id from onclick: navigate('tab', this)
+    const onclick = btn.getAttribute('onclick') || '';
+    const match = onclick.match(/'(.*?)'/);
+    const tab = match ? match[1] : null;
+    let show = false;
+    if(role === 'Admin') show = true;
+    if(role === 'Manager') show = ['dashboard','inventory','suppliers','sales','reports','purchase'].includes(tab);
+    if(role === 'Cashier') show = ['sales','refunds'].includes(tab);
+    btn.style.display = show ? 'block' : 'none';
+  });
+
+  // Sections in main
+  document.querySelectorAll('main section').forEach(sec=>{
+    const id = sec.id;
+    let show = false;
+    if(role === 'Admin') show = true;
+    if(role === 'Manager') show = ['dashboard','inventory','suppliers','sales','reports','purchase'].includes(id);
+    if(role === 'Cashier') show = ['sales','refunds'].includes(id);
+    sec.style.display = show ? '' : 'none';
+  });
+
+  // Add logout button to header (if not exists)
+  if(!document.getElementById('logoutBtn')){
+    const btn = document.createElement('button');
+    btn.id = 'logoutBtn';
+    btn.textContent = 'Logout (' + role + ')';
+    btn.style.marginLeft = 'auto';
+    btn.onclick = () => {
+      location.reload(); // simple way to return to login
+    };
+    document.querySelector('header').appendChild(btn);
+  } else {
+    document.getElementById('logoutBtn').textContent = 'Logout (' + role + ')';
+  }
+
+  // Fine-grained control: disable destructive actions for Manager/Cashier if desired
+  // E.g., disable Delete buttons until they are rendered: use checkAccessControls() later after tables render.
+}
+
+/* ===========================
+   ORIGINAL JS — Supabase + POS logic
+   (kept intact; only small RBAC-related function calls added)
+   =========================== */
+
+/* ---------------- CONFIG — REPLACE THESE ---------------- */
+// IMPORTANT: Replace these with your actual Supabase project credentials.
+const SUPABASE_URL = "https://iaynhnzstqhvgrjytcfv.supabase.co"; 
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlheW5obnpzdHFodmdyanl0Y2Z2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE1ODU3MDgsImV4cCI6MjA3NzE2MTcwOH0.65XVq_KfdrMbwxUJ6v-lw3w-86j3ueM5U15kaNd4JT8"; 
+/* ------------------------------------------------------ */
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* State */
+let cart = [];
+let productsCache = [];
+let suppliersCache = [];
+// let CURRENT_USER_ROLE = "Admin"; // default moved to login flow
+let currentEditingProductId = null; // State for tracking which product is being edited
+
+/* UTIL */
+const fmt = n => (Number(n)||0).toFixed(2);
+
+/* NAV */
+function navigate(tab, btn){
+  // Access check removed since User Management is gone.
+  
+  document.querySelectorAll('aside .nav-btn').forEach(b=>b.classList.remove('active'));
+  
+  // Ensure the correct button in the sidebar is activated
+  let activeBtn = btn;
+  if(btn && !btn.classList.contains('nav-btn')) {
+      activeBtn = document.querySelector(`aside button[onclick*="'${tab}'"]`);
+  }
+  if(activeBtn) activeBtn.classList.add('active');
+
+  document.querySelectorAll('main section').forEach(s=>s.classList.remove('active'));
+  const sec = $(tab);
+  if(sec) sec.classList.add('active');
+  // load data per tab
+  if(tab==='dashboard') loadDashboard();
+  if(tab==='inventory') { loadSuppliers(); loadProducts(); }
+  if(tab==='sales') { loadProducts(); prepareSaleForm(); } 
+  if(tab==='suppliers') loadSuppliers();
+  if(tab==='refunds') { loadProducts(); loadRefunds(); }
+  if(tab==='history') loadSalesHistory();
+  if(tab==='reports') {}
+  if(tab==='purchase') loadDashboard(); 
+}
+
+/* --- ROLE-BASED ACCESS CONTROL (RBAC) FUNCTIONS - REMOVED --- */
+// (switchRole, isAllowed, checkAccessControls, renderRoleUI functions are removed)
+
+function checkAccessControls(){
+    // Since RBAC is removed, we ensure all forms and buttons are visible/functional.
+    // If you need any form/button to be hidden permanently, you must apply the style here.
+    
+    // Inventory CRUD - Ensure the Add/Edit form is visible (Default behavior when Admin role is assumed)
+    const inventoryCard = document.querySelector('#inventory .card:first-child');
+    if(inventoryCard) inventoryCard.style.display = 'block'; 
+    
+    // Suppliers CRUD - Ensure Add Supplier form is visible
+    const supplierAddCard = document.querySelector('#suppliers .card:first-child');
+    if(supplierAddCard) supplierAddCard.style.display = 'block';
+    
+    // Ensure all Edit/Delete buttons are visible
+    document.querySelectorAll('#productsTable button').forEach(b=>{ b.style.display = 'inline-block'; });
+    document.querySelectorAll('#suppliersTable button').forEach(b=>{ b.style.display = 'inline-block'; });
+}
+/* ---------------- END RBAC FUNCTIONS (REMOVED) ---------------- */
+
+
+/* ---------------- LOAD / CRUD - Suppliers ---------------- */
+async function loadSuppliers(){
+  const { data, error } = await supabase.from('suppliers').select('*').order('id',{ascending:true});
+  if(error) return console.error("loadSuppliers Error:", error.message || error);
+  suppliersCache = data || [];
+  populateSelects(); // Call populateSelects here to ensure supplier selects are updated
+  $('s_name') && renderSuppliersTable();
+}
+async function addSupplier(){
+  // Permission check removed. Assuming default access.
+  const name = $('s_name').value.trim();
+  if(!name) return alert('Enter supplier name');
+  const { error } = await supabase.from('suppliers').insert([{ name, contact:$('s_contact').value, email:$('s_email').value, notes:$('s_notes').value }]);
+  if(error) return alert(error.message);
+  $('s_name').value='';$('s_contact').value='';$('s_email').value='';$('s_notes').value='';
+  loadSuppliers();
+  alert('Supplier added successfully!');
+}
+async function renderSuppliersTable(){
+  const tbody = $('suppliersTable').querySelector('tbody');
+  tbody.innerHTML = (suppliersCache || []).map(s=>`<tr><td>${s.name}</td><td>${s.contact||''}</td><td>${s.email||''}</td><td>${s.notes||''}</td><td><button onclick="deleteSupplier(${s.id})">Delete</button></td></tr>`).join('') || '<tr><td colspan="5">No suppliers</td></tr>';
+  checkAccessControls(); 
+}
+async function deleteSupplier(id){
+  // Permission check removed. Assuming default access.
+  if(!confirm('Delete supplier?')) return;
+  const { error } = await supabase.from('suppliers').delete().eq('id', id);
+  if(error) return alert(error.message);
+  loadSuppliers();
+  alert('Supplier deleted.');
+}
+
+/* ---------------- LOAD / CRUD - Products ---------------- */
+async function loadProducts(){
+  // UPDATED: Added barcode and location to select query
+  const { data, error } = await supabase.from('products').select('*, suppliers(name)').order('name',{ascending:true});
+  if(error) return console.error('loadProducts Error:', error.message || error);
+  productsCache = data || [];
+  renderProductsTable(); // Initial render uses the full cache
+  populateSelects();
+  setProductFormState(null); // Ensure form is in 'Add' mode on load
+}
+
+// Function to filter the inventory table (Search & Supplier)
+function filterInventory(){
+  const searchTerm = $('inventorySearch').value.toLowerCase().trim();
+  const supplierId = $('inventorySupplierFilter').value;
+  
+  const filteredProducts = productsCache.filter(p => {
+    // 1. Name/Category/Batch/Manufacturer/Barcode Search (UPDATED)
+    const searchMatch = p.name.toLowerCase().includes(searchTerm) || 
+                        p.category.toLowerCase().includes(searchTerm) ||
+                        p.batch_no.toLowerCase().includes(searchTerm) ||
+                        p.manufacturer.toLowerCase().includes(searchTerm) ||
+                        (p.barcode || '').toLowerCase().includes(searchTerm); // NEW: Search by Barcode
+    
+    // 2. Supplier Filter (if a supplier is selected)
+    const supplierMatch = !supplierId || p.supplier_id == supplierId;
+    
+    return searchMatch && supplierMatch;
+  });
+  
+  renderProductsTable(filteredProducts);
+}
+
+// Modified to accept a data array for filtering
+function renderProductsTable(data = productsCache){
+  const tbody = $('productsTable').querySelector('tbody');
+  // UPDATED: Added Barcode and Location columns
+  tbody.innerHTML = (data.map(p => `<tr>
+    <td>${p.name}</td><td>${p.category}</td>
+    <td>${p.barcode || 'N/A'}</td> <td>${p.batch_no}</td><td>${p.expiry_date}</td><td>${p.manufacturer}</td>
+    <td class="right">₨ ${fmt(p.purchase_price)}</td> <td class="right">₨ ${fmt(p.selling_price)}</td><td class="right">${p.stock_qty}</td>
+    <td class="right">${p.reorder_point || 5}</td>
+    <td>${p.unit || 'N/A'}</td>
+    <td>${p.suppliers?.name||''}</td>
+    <td>${p.location || 'N/A'}</td> <td><button onclick="editProduct(${p.id})">Edit</button> <button onclick="deleteProduct(${p.id})">Delete</button></td>
+  </tr>`).join('')) || '<tr><td colspan="14">No products found</td></tr>'; // Updated colspan
+  checkAccessControls(); 
+}
+
+// NEW: Renders options for the sale product select box
+function renderSaleProductSelect(products = productsCache){
+  const sel = $('saleProductSelect');
+  if(!sel) return;
+  
+  // Filter out products with 0 stock to prevent accidental sales
+  const availableProducts = products.filter(p => p.stock_qty > 0);
+
+  sel.innerHTML = availableProducts.map(p => 
+    `<option value="${p.id}" data-price="${p.selling_price}" data-stock="${p.stock_qty}" data-barcode="${p.barcode || ''}">
+      ${p.name} (Stock: ${p.stock_qty}, ₨${fmt(p.selling_price)})
+    </option>`
+  ).join('') || '<option disabled>— No matching products in stock —</option>';
+}
+
+// Modified to only populate supplier and refund selects
+function populateSelects(){
+  const refundSel = $('refundProductSelect');
+  refundSel && (refundSel.innerHTML = (productsCache.map(p=>`<option value="${p.id}">${p.name} (Stock: ${p.stock_qty})</option>`).join('')||'<option disabled>No products</option>'));
+  
+  const supplierOptions = (suppliersCache.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')||'');
+
+  // For Product Add/Edit Form
+  $('p_supplier') && ( $('p_supplier').innerHTML = `<option value="">— Select Supplier —</option>` + supplierOptions );
+  // For Inventory Filter (NEW)
+  $('inventorySupplierFilter') && ( $('inventorySupplierFilter').innerHTML = `<option value="">All Suppliers</option>` + supplierOptions );
+  
+  // Initialize the sale product select with all products (will be filtered by user input)
+  renderSaleProductSelect(productsCache);
+}
+
+// Function to set form state (for Add/Edit)
+function setProductFormState(p = null) {
+    if (p) {
+        currentEditingProductId = p.id;
+        $('p_name').value = p.name; $('p_category').value=p.category; $('p_batch').value=p.batch_no;
+        $('p_expiry').value = p.expiry_date; $('p_manufacturer').value=p.manufacturer;
+        $('p_purchase').value = p.purchase_price; $('p_selling').value = p.selling_price;
+        $('p_stock').value = p.stock_qty; $('p_unit').value = p.unit; $('p_supplier').value = p.supplier_id || '';
+        $('p_reorder_point').value = p.reorder_point || 5; 
+        $('p_barcode').value = p.barcode || ''; // NEW FIELD
+        $('p_location').value = p.location || ''; // NEW FIELD
+        if($('addProductBtn')) $('addProductBtn').textContent = 'Save Changes';
+    } else {
+        currentEditingProductId = null;
+        ['p_name','p_category','p_batch','p_expiry','p_manufacturer','p_purchase','p_selling','p_stock','p_unit','p_reorder_point','p_barcode','p_location'].forEach(id=>$(id).value=''); // UPDATED with new fields
+        if($('addProductBtn')) $('addProductBtn').textContent = 'Add Product';
+    }
+}
+
+// Refactored to handle both Add and Update
+async function addProduct(){
+  // Permission check removed. Assuming default access.
+  const p = {
+    name: $('p_name').value.trim(), category:$('p_category').value.trim(), batch_no:$('p_batch').value.trim(),
+    expiry_date:$('p_expiry').value, manufacturer:$('p_manufacturer').value.trim(),
+    purchase_price: parseFloat($('p_purchase').value||0), selling_price: parseFloat($('p_selling').value||0),
+    stock_qty: parseInt($('p_stock').value||0), unit:$('p_unit').value.trim(), supplier_id: $('p_supplier').value || null,
+    reorder_point: parseInt($('p_reorder_point').value||5),
+    barcode: $('p_barcode').value.trim() || null, // NEW FIELD
+    location: $('p_location').value.trim() || null // NEW FIELD
+  };
+  if(!p.name || !p.batch_no || !p.expiry_date) return alert('Fill name, batch, and expiry');
+
+  let error;
+  let action = '';
+
+  if(currentEditingProductId) {
+      // UPDATE
+      const { error: updateError } = await supabase.from('products').update(p).eq('id', currentEditingProductId);
+      error = updateError;
+      action = 'updated';
+  } else {
+      // INSERT
+      const { error: insertError } = await supabase.from('products').insert([p]);
+      error = insertError;
+      action = 'added';
+  }
+
+  if(error) return alert(error.message);
+  
+  // Success
+  alert(`Product ${action} successfully!`);
+  setProductFormState(null); // Clear form and switch to Add mode
+  loadProducts();
+}
+
+// Simplified editProduct to just set the form state
+function editProduct(id){
+  // Permission check removed. Assuming default access.
+  const p = productsCache.find(x=>x.id===id);
+  if(!p) return alert('Product not found');
+  setProductFormState(p);
+  window.scrollTo(0, 0); // Scroll to top to see the form
+}
+
+async function deleteProduct(id){
+  // Permission check removed. Assuming default access.
+  if(!confirm('Delete product?')) return;
+  const { error } = await supabase.from('products').delete().eq('id', id);
+  if(error) return alert(error.message);
+  loadProducts();
+  alert('Product deleted.');
+}
+
+/* ---------------- SALES & CART ---------------- */
+function prepareSaleForm(){
+  if($('s_date')) $('s_date').valueAsDate = new Date();
+  cart = []; renderCart();
+  // Initialize the select box with all products
+  renderSaleProductSelect(productsCache);
+  if ($('searchSaleProduct')) $('searchSaleProduct').value = '';
+}
+
+// Updated: Re-renders the select options based on search input
+function filterSaleProducts(){
+  const term = $('searchSaleProduct').value.toLowerCase().trim();
+  
+  const filtered = productsCache.filter(p => {
+    // Search by name, category, batch, manufacturer, or barcode (UPDATED)
+    return p.name.toLowerCase().includes(term) || 
+           p.category.toLowerCase().includes(term) ||
+           p.batch_no.toLowerCase().includes(term) ||
+           p.manufacturer.toLowerCase().includes(term) ||
+           (p.barcode || '').toLowerCase().includes(term);
+  });
+  
+  renderSaleProductSelect(filtered);
+}
+
+function addToCart(){
+  const sel = $('saleProductSelect').selectedOptions[0];
+  if(!sel || sel.disabled) return alert('Select a product'); 
+  const id = parseInt(sel.value), price = parseFloat(sel.dataset.price || 0), stock = parseInt(sel.dataset.stock||0);
+  const qty = parseInt($('saleQty').value||1);
+  if(qty<=0) return alert('Enter a valid quantity');
+  const existing = cart.find(c=>c.id===id);
+  
+  let newQty = existing ? existing.qty + qty : qty;
+  
+  const productInCache = productsCache.find(p => p.id === id);
+  if (productInCache && newQty > productInCache.stock_qty) {
+      return alert(`Cannot add that many. Only ${productInCache.stock_qty} left in stock.`);
+  }
+
+  if(existing){ existing.qty = newQty; } else { cart.push({ id, name: sel.textContent, price, qty }); }
+  renderCart();
+  
+  // Clear search and reset product selection after adding to cart
+  $('searchSaleProduct').value = '';
+  filterSaleProducts();
+}
+function renderCart(){
+  const tbody = $('cartTable').querySelector('tbody');
+  tbody.innerHTML = cart.map((i,idx)=>`<tr>
+    <td>${i.name}</td>
+    <td class="right"><input type="number" value="${i.qty}" min="1" style="width:70px" onchange="updateCartQty(${idx}, this.value)"></td>
+    <td class="right">₨ ${fmt(i.price)}</td>
+    <td class="right">₨ ${fmt(i.price*i.qty)}</td>
+    <td><button onclick="removeCartItem(${idx})">Remove</button></td>
+  </tr>`).join('') || '<tr><td colspan="5">Cart is empty</td></tr>';
+  const total = cart.reduce((s,i)=>s + i.price * i.qty, 0);
+  $('cartTotal').textContent = `₨ ${fmt(total)}`;
+}
+function updateCartQty(idx, val){
+  const v = parseInt(val||0); 
+  const item = cart[idx];
+  if(v<=0) return removeCartItem(idx); // Remove if qty is zero or less
+  
+  const productInCache = productsCache.find(p => p.id === item.id);
+  if (productInCache && v > productInCache.stock_qty) {
+      alert(`Cannot set quantity to ${v}. Only ${productInCache.stock_qty} left in stock.`);
+      document.querySelector(`#cartTable tbody tr:nth-child(${idx+1}) input`).value = item.qty; // Reset value
+      return;
+  }
+  
+  item.qty = v; renderCart();
+}
+function removeCartItem(idx){ cart.splice(idx,1); renderCart(); }
+
+async function checkout(){
+  if(!cart.length) return alert('Cart empty');
+  const customer = $('s_customer').value || 'Walk-in';
+  const saleDate = $('s_date').value || new Date().toISOString().split('T')[0];
+  const payment = $('s_payment').value || 'Cash';
+  const total = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+  
+  // 1. Insert into sales table
+  const { data: saleData, error: saleErr } = await supabase.from('sales').insert([{ customer_name: customer, sale_date: saleDate, total, payment_method: payment }]).select().single();
+  if(saleErr) return alert(`Sale Error: ${saleErr.message}`);
+  const saleId = saleData.id;
+  
+  // 2. Insert into sale_items and decrease stock
+  for(const item of cart){
+    const { error: itErr } = await supabase.from('sale_items').insert([{ sale_id: saleId, product_id: item.id, quantity: item.qty, price: item.price, subtotal: item.price * item.qty }]);
+    if(itErr) console.warn('sale_items insert', itErr);
+    
+    const { error: decreaseErr } = await supabase.rpc('decrease_stock', { pid: item.id, qty: item.qty });
+    if(decreaseErr) console.warn('decrease stock RPC failed:', decreaseErr.message);
+  }
+  
+  cart = []; renderCart(); loadProducts(); loadDashboard(); loadSalesHistory();
+  
+  // Show invoice upon successful checkout
+  showInvoice({ 
+    id: saleId, 
+    customer: customer, 
+    saleDate: saleDate, 
+    items: cart.map(it=>({ name: it.name, qty: it.qty, price: it.price })), 
+    total: total, 
+    payment: payment
+  });
+  alert('Sale recorded');
+}
+
+/* ---------------- INVOICE (printable) ---------------- */
+function showInvoice({ id, customer, saleDate, items, total, payment }){
+  const html = `<div><h3>Invoice #${id}</h3><div>Customer: ${customer}</div><div>Date: ${saleDate}</div><div>Payment: ${payment}</div>
+    <table style="width:100%;border-collapse:collapse"><thead><tr><th>Product</th><th class="right">Qty</th><th class="right">Price</th><th class="right">Total</th></tr></thead>
+    <tbody>${items.map(i=>`<tr><td>${i.name}</td><td class="right">${i.qty}</td><td class="right">₨ ${fmt(i.price)}</td><td class="right">₨ ${fmt(i.qty*i.price)}</td></tr>`).join('')}</tbody></table>
+    <div style="text-align:right;font-weight:bold;margin-top:.5rem">Total: ₨ ${fmt(total)}</div></div>`;
+  $('invoiceContent').innerHTML = html;
+  $('invoice-modal').style.display = 'block';
+}
+function closeInvoice(){ $('invoice-modal').style.display = 'none'; }
+function printInvoice(){ window.print(); }
+
+/* ---------------- REFUNDS ---------------- */
+async function loadRefunds(){
+  const { data, error } = await supabase.from('refunds').select('*, products(name)').order('refunded_at',{ascending:false});
+  if(error) return console.warn("loadRefunds Error:", error.message || error);
+  $('refundsTable').querySelector('tbody').innerHTML = (data||[]).map(r=>`<tr><td>${r.products?.name||''}</td><td class="right">${r.quantity}</td><td>${r.reason}</td><td>${new Date(r.refunded_at).toLocaleString()}</td></tr>`).join('') || '<tr><td colspan="4">No refunds</td></tr>';
+}
+async function processRefund(){
+  const pid = parseInt($('refundProductSelect').value||0), qty = parseInt($('refundQty').value||0), reason = $('refundReason').value || 'N/A';
+  if(!pid || qty<=0) return alert('Enter valid refund');
+  
+  // 1. Insert into refunds table
+  const { error } = await supabase.from('refunds').insert([{ product_id: pid, quantity: qty, reason }]);
+  if(error) return alert(`Refund Error: ${error.message}`);
+  
+  // 2. Increase stock 
+  const { error: increaseErr } = await supabase.rpc('increase_stock', { pid, qty });
+  if(increaseErr) return alert(`Stock Update Error: ${increaseErr.message}`);
+  
+  alert('Refund recorded');
+  loadRefunds(); loadProducts(); loadDashboard();
+}
+
+/* ---------------- HISTORY & REPORTS ---------------- */
+async function loadSalesHistory(){
+  // Permission check removed. Assuming default access.
+  const from = $('historyFrom').value || null;
+  const to = $('historyTo').value || null;
+  const searchTerm = $('historySearch').value.toLowerCase().trim(); // NEW
+  const paymentMethod = $('historyPaymentFilter').value; // NEW
+
+  let query = supabase.from('sales').select('*').order('sale_date',{ascending:false});
+  if(from) query = query.gte('sale_date', from);
+  if(to) query = query.lte('sale_date', to);
+  
+  // Server-side filter for Payment Method
+  if(paymentMethod) query = query.eq('payment_method', paymentMethod);
+  
+  const { data, error } = await query;
+  if(error) return console.warn("loadSalesHistory Error:", error.message || error);
+  
+  // Client-side filter for Search Term (ID or Customer Name)
+  const filteredData = (data || []).filter(s => {
+    if (!searchTerm) return true;
+    
+    // Search by Sale ID (as string) or Customer Name
+    const idMatch = String(s.id).includes(searchTerm);
+    const customerMatch = (s.customer_name || '').toLowerCase().includes(searchTerm);
+    
+    return idMatch || customerMatch;
+  });
+
+  $('salesHistoryTable').querySelector('tbody').innerHTML = filteredData.map(s=>`<tr>
+    <td>${s.id}</td> <td>${s.sale_date}</td>
+    <td>${s.customer_name}</td>
+    <td class="right">₨ ${fmt(s.total)}</td>
+    <td>${s.payment_method || 'N/A'}</td> <td><button onclick="viewSale(${s.id})">View</button></td>
+  </tr>`).join('') || '<tr><td colspan="6">No sales</td></tr>'; // Updated colspan
+}
+
+async function viewSale(id){
+  // Permission check removed. Assuming default access.
+  const { data, error } = await supabase.from('sales').select('*').eq('id', id).single();
+  if(error) return alert(error.message);
+  // Fetch sale items and join with products table
+  const { data: items } = await supabase.from('sale_items').select('*, products(name)').eq('sale_id', id);
+  showInvoice({ 
+    id: data.id, 
+    customer: data.customer_name, 
+    saleDate: data.sale_date, 
+    items: (items || []).map(it=>({ name: it.products?.name||'', qty: it.quantity, price: it.price })), 
+    total: data.total, 
+    payment: data.payment_method || '' 
+  });
+}
+
+async function generateReport(){
+  // Permission check removed. Assuming default access.
+  const from = $('reportFrom').value || null;
+  const to = $('reportTo').value || null;
+  
+  // Query sale_items, joining with sales (for date filtering) and products (for name)
+  let q = supabase.from('sale_items').select('product_id,quantity,price, sales(sale_date), products(name)');
+  
+  // Conditional filtering by date range
+  if (from) { q = q.gte('sales.sale_date', from); }
+  if (to) { q = q.lte('sales.sale_date', to); }
+  
+  const { data, error } = await q;
+  if(error) return console.warn("generateReport Error:", error.message || error);
+  
+  const map = {};
+  (data||[]).forEach(row => {
+    const name = row.products?.name || 'Unknown';
+    if(!map[name]) map[name] = { qty:0, revenue:0 };
+    map[name].qty += row.quantity;
+    map[name].revenue += row.quantity * row.price;
+  });
+  
+  const rows = Object.keys(map).map(n=>`<tr><td>${n}</td><td class="right">${map[n].qty}</td><td class="right">₨ ${fmt(map[n].revenue)}</td></tr>`).join('');
+  $('reportResult').innerHTML = `<table style="width:100%"><thead><tr><th>Product</th><th class="right">Qty</th><th class="right">Revenue</th></tr></thead><tbody>${rows||'<tr><td colspan="3">No data</td></tr>'}</tbody></table>`;
+}
+
+function exportSalesCSV(){
+  // Permission check removed. Assuming default access.
+  (async ()=>{
+    const from = $('historyFrom').value || null;
+    const to = $('historyTo').value || null;
+    const searchTerm = $('historySearch').value.toLowerCase().trim(); 
+    const paymentMethod = $('historyPaymentFilter').value; 
+    
+    let q = supabase.from('sales').select('*').order('sale_date',{ascending:false});
+    if(from) q = q.gte('sale_date', from);
+    if(to) q = q.lte('sale_date', to);
+    if(paymentMethod) q = q.eq('payment_method', paymentMethod); 
+    
+    const { data } = await q;
+    
+    // Client-side filter for Search Term (ID or Customer Name)
+    const filteredData = (data || []).filter(s => {
+        if (!searchTerm) return true;
+        const idMatch = String(s.id).includes(searchTerm);
+        const customerMatch = (s.customer_name || '').toLowerCase().includes(searchTerm);
+        return idMatch || customerMatch;
+    });
+
+    if(!filteredData || !filteredData.length) return alert('No sales to export');
+    
+    // Include all columns in CSV
+    const csv = ['id,customer_name,sale_date,total,payment_method'].concat(filteredData.map(r=>`${r.id},"${r.customer_name||''}",${r.sale_date},${r.total},${r.payment_method}`)).join('\n');
+    downloadCSV(csv, `sales_history_${new Date().toISOString().slice(0,10)}.csv`);
+  })();
+}
+
+function exportReportCSV(){
+  // Permission check removed. Assuming default access.
+  const html = $('reportResult').innerText || '';
+  if(!html) return alert('Nothing to export');
+  
+  const rows = [...$('reportResult').querySelectorAll('tbody tr')].map(tr=>[...tr.children].map(td=>td.innerText.replace(/,/g,'').replace('₨ ','')).join(',')).join('\n');
+  downloadCSV('Product,Qty,Revenue\n'+rows, `report_${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+/* ---------------- REORDER SUGGESTIONS & Purchase CSV ---------------- */
+async function loadDashboard(){
+  // NEW: Get the selected scope for metrics
+  const scope = $('dashboardScope') ? $('dashboardScope').value : 'all';
+  let today = new Date();
+  let filterDate = null;
+
+  if (scope !== 'all') {
+      const dateRangeDays = parseInt(scope);
+      filterDate = new Date();
+      filterDate.setDate(filterDate.getDate() - dateRangeDays);
+  }
+  
+  // 1. Fetch sales totals (filtered by scope)
+  let salesQuery = supabase.from('sales').select('total, sale_date');
+  if (filterDate) {
+      salesQuery = salesQuery.gte('sale_date', filterDate.toISOString().split('T')[0]);
+  }
+  const { data: salesData } = await salesQuery;
+  
+  // Fetch products (including supplier name) - UPDATED query (no change needed for new fields)
+  const { data: products } = await supabase.from('products').select('*, suppliers(name)').order('name',{ascending:true});
+  
+  const sales = salesData || [], prods = products || [];
+  const totalRevenue = sales.reduce((s,n)=> s + parseFloat(n.total||0), 0);
+  $('metricSales').textContent = sales.length;
+  $('metricRevenue').textContent = `₨ ${fmt(totalRevenue)}`;
+  
+  // Low Stock
+  const low = prods.filter(p=>p.stock_qty < (p.reorder_point || 5)); 
+  $('metricLowStock').textContent = low.length;
+  $('lowStockTable').querySelector('tbody').innerHTML = low.length ? low.map(p=>`<tr><td>${p.name}</td><td class="right" style="color:red">${p.stock_qty}</td><td>${p.suppliers?.name||''}</td></tr>`).join('') : '<tr><td colspan="3">All good</td></tr>';
+  
+  // Expiring soon (within 30 days or already expired)
+  const expiring = prods.filter(p=>{
+    if(!p.expiry_date) return false;
+    const diff = (new Date(p.expiry_date) - today) / (1000*60*60*24);
+    return diff <= 30;
+  });
+  $('expiringTable').querySelector('tbody').innerHTML = expiring.length ? expiring.map(p=>{
+    const days = Math.ceil((new Date(p.expiry_date) - today) / (1000*60*60*24));
+    const color = days < 0 ? 'red' : (days <=7 ? 'red' : (days<=30 ? 'orange' : 'black'));
+    const status = days<0 ? 'Expired' : `${days} days`;
+    return `<tr style="color:${color}"><td>${p.name}</td><td>${p.expiry_date}</td><td class="right">${status}</td></tr>`;
+  }).join('') : '<tr><td colspan="3">No near expiry</td></tr>';
+  
+  // Reorder & Top Selling Suggestions (Logic: Calculate avg sold per day in last 30 days)
+  // Reorder and Top Selling are generally based on a fixed recent window (e.g., 30 days) regardless of the main metric scope selector.
+  const last30 = new Date(); last30.setDate(last30.getDate()-30);
+  const { data: saleItems } = await supabase.from('sale_items').select('product_id,quantity,price, sales(sale_date)').order('id',{ascending:false});
+  
+  const stats = {}; // For reorder calculation (quantity sold)
+  const topSellingMap = {}; // For top selling calculation (quantity and revenue)
+
+  (saleItems || []).forEach(it => {
+    if(!it.sales) return;
+    const saleDate = new Date(it.sales.sale_date);
+    
+    if(saleDate >= last30) {
+        // Reorder Calculation (Fixed 30 days)
+        stats[it.product_id] = (stats[it.product_id] || 0) + (it.quantity || 0);
+        
+        // Top Selling Calculation (Fixed 30 days)
+        const name = prods.find(p=>p.id===it.product_id)?.name || `ID ${it.product_id}`;
+        if(!topSellingMap[it.product_id]) topSellingMap[it.product_id] = { name, qty: 0, revenue: 0 };
+        topSellingMap[it.product_id].qty += it.quantity;
+        topSellingMap[it.product_id].revenue += it.quantity * it.price;
+    }
+  });
+
+  // --- Render Top Selling Table ---
+  const topSellers = Object.values(topSellingMap).sort((a,b)=>b.revenue - a.revenue).slice(0, 5);
+  $('topSellingTable').querySelector('tbody').innerHTML = topSellers.length ? topSellers.map(s=>`<tr><td>${s.name}</td><td class="right">${s.qty}</td><td class="right">₨ ${fmt(s.revenue)}</td></tr>`).join('') : '<tr><td colspan="3">No sales in last 30 days</td></tr>';
+
+
+  // --- Render Reorder Table ---
+  const reorder = prods.map(p=>{
+    const sold30 = stats[p.id] || 0;
+    const avgDay = sold30 / 30;
+    const reorderPoint = p.reorder_point || 5; 
+    // Logic: Reorder if stock is below reorder point AND avg day sale is > 0. Reorder Qty = 14 days of average sales, minus current stock.
+    const reorderQty = (avgDay>0 && p.stock_qty < reorderPoint) ? Math.max( Math.ceil(avgDay*14 - p.stock_qty), 1) : 0; 
+    return { ...p, avgDay, sold30, reorderQty };
+  }).filter(r=>r.reorderQty>0);
+  
+  $('reorderTable').querySelector('tbody').innerHTML = reorder.length ? reorder.map(r=>`<tr><td>${r.name}</td><td class="right">${r.stock_qty}</td><td class="right">${fmt(r.avgDay)}</td><td class="right" style="color:orange;font-weight:700">${r.reorderQty}</td></tr>`).join('') : '<tr><td colspan="4">All stocks sufficient</td></tr>';
+  
+  productsCache = prods;
+}
+
+function generatePurchaseCSV(){
+  // Permission check removed. Assuming default access.
+  const rows = [...$('reorderTable').querySelectorAll('tbody tr')].map(tr=>{
+    const tds = [...tr.children].map(td=>td.innerText.replace(/,/g,''));
+    return `${tds[0]},${tds[3]}`; // Product Name, Reorder Qty
+  }).filter(r=>!r.includes('All stocks'));
+  if(!rows.length) return alert('No items to reorder');
+  const csv = ['Product,ReorderQty', ...rows].join('\n');
+  downloadCSV(csv, `purchase_order_${new Date().toISOString().slice(0,10)}.csv`);
+}
+
+function generatePurchasePDF(){
+  // Permission check removed. Assuming default access.
+  const html = `<html><head><title>Purchase Order</title><style>table,th,td{border:1px solid #000;border-collapse:collapse;padding:5px;text-align:left}</style></head><body><h3>Purchase Order - ${new Date().toLocaleDateString()}</h3>${$('reorderTable').outerHTML}</body></html>`;
+  const w = window.open('','_blank');
+  w.document.write(html); w.document.close(); w.print();
+}
+
+/* ---------------- HELPERS ---------------- */
+function downloadCSV(content, filename='export.csv'){
+  const blob = new Blob([content], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- BOOTSTRAP on load ---------------- */
+async function init(){
+  
+  await loadSuppliers(); 
+  await loadProducts(); 
+  await loadDashboard();
+  
+  $('projectStatus').textContent = 'Ready';
+  
+  // Set default dates
+  const today = new Date().toISOString().slice(0,10);
+  ['historyFrom','historyTo','reportFrom','reportTo','s_date'].forEach(id=>{ if($(id)) $(id).value = today; });
+  
+  loadRefunds(); 
+  loadSalesHistory();
+  
+  // Apply initial access and set UI
+  checkAccessControls(); 
+}
+// NOTE: init() is now called after successful login inside handleLogin()
+// init();
+
+</script>
+</body>
+</html>
